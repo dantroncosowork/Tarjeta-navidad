@@ -10,6 +10,13 @@ window.CARD_CONFIG = {
   recipients: "Marcela, Emiliano y Silvia",
   coverSubtitle: "Un pequeño detalle lleno de gratitud para estas fiestas",
 
+  audioPresets: {
+    bgmNormalVolume: 0.24,
+    bgmDuckedVolume: 0.07,
+    sfxVolume: 0.8,
+    openChimeVolume: 0.55
+  },
+
   musicTracks: [
     {
       label: "Christmas Preparations",
@@ -18,10 +25,6 @@ window.CARD_CONFIG = {
     {
       label: "Uplifting Christmas",
       src: "loka_music-uplifting-christmas-640586.mp3"
-    },
-    {
-      label: "Jingle Bells",
-      src: "viacheslavstarostin-jingle-bells-645440.mp3"
     }
   ],
 
@@ -41,10 +44,7 @@ window.CARD_CONFIG = {
         "Les deseo de corazón una muy feliz Navidad y unas fiestas llenas de paz, alegría y abrazos verdaderos. Que este año que viene les devuelva multiplicado todo el bien que siembran y que nunca falten motivos para celebrar juntos."
       ],
       signatureClosing: "Con todo mi cariño,",
-      senderName: "",
-      ambientSrc: "keannix-wind-chimes-2-522921.mp3",
-      ambientLabel: "Campanillas de bienvenida",
-      loopAmbient: false
+      senderName: ""
     },
     {
       id: "marcela",

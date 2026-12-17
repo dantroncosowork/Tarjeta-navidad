@@ -78,22 +78,25 @@
       </div>
     </section>
 
-    <!-- BARRA DE MÚSICA NAVIDEÑA -->
-    <header class="bgm-bar is-hidden" id="bgm-bar">
-      <div class="bgm-bar-inner">
-        <div class="bgm-controls-left">
-          <button type="button" id="bgm-toggle" class="bgm-toggle-btn">
-            <span id="bgm-icon">⏸</span>
-            <span id="bgm-status">Música activa</span>
-          </button>
-          <select id="bgm-select" class="bgm-select" aria-label="Elegir canción navideña"></select>
-        </div>
-        <label class="bgm-volume-wrap">
-          <span>Volumen música</span>
-          <input id="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.28" />
-        </label>
-      </div>
-    </header>
+    <!-- BOTÓN FLOTANTE ÚNICO DE SONIDO (ARRIBA A LA DERECHA) -->
+    <button
+      type="button"
+      id="sound-toggle"
+      class="sound-toggle-btn is-hidden"
+      aria-label="Activar o silenciar todo el sonido"
+      aria-pressed="true"
+    >
+      <svg id="sound-icon-on" class="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" stroke-linecap="round" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" stroke-linecap="round" />
+      </svg>
+      <svg id="sound-icon-off" class="sound-icon is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M23 9l-6 6M17 9l6 6" stroke-linecap="round" />
+      </svg>
+      <span id="sound-label">Sonido</span>
+    </button>
 
     <!-- CONTENIDO PRINCIPAL -->
     <main id="card-main" class="card-main is-hidden" tabindex="-1">
@@ -109,28 +112,6 @@
 
       <!-- Pestañas por persona -->
       <nav class="person-tabs" id="person-tabs" aria-label="Cartas por persona"></nav>
-
-      <!-- Barra de efecto de sonido ambiental en bucle -->
-      <div class="ambient-bar" id="ambient-bar">
-        <div class="ambient-info">
-          <div class="eq-bars eq-playing" id="ambient-eq" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </div>
-          <div>
-            <p class="ambient-kicker">Efecto ambiental en bucle</p>
-            <p class="ambient-name" id="ambient-name"></p>
-          </div>
-        </div>
-        <div class="ambient-actions">
-          <label class="sfx-vol-wrap">
-            <span>Vol.</span>
-            <input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.45" />
-          </label>
-          <button type="button" id="sfx-toggle" class="sfx-toggle-btn">
-            Silenciar efecto
-          </button>
-        </div>
-      </div>
 
       <!-- Carta activa -->
       <article class="parchment-sheet" id="letter-card">

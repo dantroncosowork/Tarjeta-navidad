@@ -2,6 +2,15 @@
   const cfg = window.CARD_CONFIG || {};
   const sections = cfg.sections || [];
   const musicTracks = cfg.musicTracks || [];
+  const presets = Object.assign(
+    {
+      bgmNormalVolume: 0.24,
+      bgmDuckedVolume: 0.07,
+      sfxVolume: 0.8,
+      openChimeVolume: 0.55
+    },
+    cfg.audioPresets || {}
+  );
 
   document.title = cfg.pageTitle || document.title;
   const coverYear = document.getElementById("cover-year");
@@ -12,113 +21,114 @@
   if (coverSubtitle && cfg.coverSubtitle) coverSubtitle.textContent = cfg.coverSubtitle;
 
   // =========================================================================
-  // MOTOR DE AUDIO (MÚSICA NAVIDEÑA + EFECTO EN BUCLE POR PERSONA)
+  // MOTOR DE AUDIO AUTOMÁTICO
+  // - Empieza con "Christmas Preparations" en "Para los tres" (volumen normal)
+  // - Al terminar pasa a "Uplifting Christmas" y luego alternan en bucle
+  // - Al abrir la pestaña de una persona, baja la música de fondo y activa
+  //   su efecto ambiental al 80%
+  // - Un único botón arriba a la derecha prende o apaga todo el sonido
   // =========================================================================
-  const bgmSelect = document.getElementById("bgm-select");
-  const bgmToggle = document.getElementById("bgm-toggle");
-  const bgmIcon = document.getElementById("bgm-icon");
-  const bgmStatus = document.getElementById("bgm-status");
-  const bgmVolume = document.getElementById("bgm-volume");
-
-  const sfxVolume = document.getElementById("sfx-volume");
-  const sfxToggle = document.getElementById("sfx-toggle");
-  const ambientEq = document.getElementById("ambient-eq");
-  const ambientName = document.getElementById("ambient-name");
-
-  musicTracks.forEach((track) => {
-    const opt = document.createElement("option");
-    opt.value = track.src;
-    opt.textContent = `♪ ${track.label}`;
-    bgmSelect.appendChild(opt);
-  });
+  const soundToggleBtn = document.getElementById("sound-toggle");
+  const soundIconOn = document.getElementById("sound-icon-on");
+  const soundIconOff = document.getElementById("sound-icon-off");
+  const soundLabel = document.getElementById("sound-label");
 
   const bgmAudio = new Audio();
-  bgmAudio.loop = true;
-  bgmAudio.volume = Number(bgmVolume.value);
+  bgmAudio.loop = false;
+  let bgmTrackIdx = 0;
 
   const openChime = cfg.openChimeSrc ? new Audio(cfg.openChimeSrc) : null;
-  if (openChime) openChime.volume = 0.45;
+  if (openChime) openChime.volume = presets.openChimeVolume;
 
   let activeAmbient = null;
-  let isBgmPlaying = false;
-  let isSfxMuted = false;
+  let isAllMuted = false;
   let currentIdx = 0;
 
   function fadeAudio(audio, targetVol, durationMs = 450, onDone) {
-    const steps = 15;
-    const stepMs = durationMs / steps;
+    if (!audio) return;
+    if (audio._fadeTimer) {
+      clearInterval(audio._fadeTimer);
+      audio._fadeTimer = null;
+    }
+    const steps = 16;
+    const stepMs = Math.max(15, durationMs / steps);
     const startVol = audio.volume;
     const delta = (targetVol - startVol) / steps;
     let step = 0;
-    const timer = setInterval(() => {
+    audio._fadeTimer = setInterval(() => {
       step++;
       audio.volume = Math.max(0, Math.min(1, startVol + delta * step));
       if (step >= steps) {
-        clearInterval(timer);
+        clearInterval(audio._fadeTimer);
+        audio._fadeTimer = null;
+        audio.volume = Math.max(0, Math.min(1, targetVol));
         if (onDone) onDone();
       }
     }, stepMs);
   }
 
-  function startBgm() {
-    if (!bgmAudio.src && bgmSelect.value) {
-      bgmAudio.src = bgmSelect.value;
-    }
-    bgmAudio.volume = Number(bgmVolume.value);
-    bgmAudio
-      .play()
-      .then(() => {
-        isBgmPlaying = true;
-        bgmIcon.textContent = "⏸";
-        bgmStatus.textContent = "Música activa";
-      })
-      .catch(() => {});
+  function getTargetBgmVolume() {
+    const sec = sections[currentIdx];
+    const hasPersonAmbient = Boolean(sec && sec.ambientSrc);
+    return hasPersonAmbient ? presets.bgmDuckedVolume : presets.bgmNormalVolume;
   }
 
-  bgmToggle.addEventListener("click", () => {
-    if (isBgmPlaying) {
-      bgmAudio.pause();
-      isBgmPlaying = false;
-      bgmIcon.textContent = "▶";
-      bgmStatus.textContent = "Música en pausa";
-    } else {
-      startBgm();
+  function playCurrentBgmTrack() {
+    if (!musicTracks.length) return;
+    const track = musicTracks[bgmTrackIdx];
+    if (!bgmAudio.src || !bgmAudio.src.endsWith(encodeURI(track.src))) {
+      bgmAudio.src = track.src;
+    }
+    bgmAudio.volume = getTargetBgmVolume();
+    if (!isAllMuted) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+
+  bgmAudio.addEventListener("ended", () => {
+    if (!musicTracks.length) return;
+    bgmTrackIdx = (bgmTrackIdx + 1) % musicTracks.length;
+    bgmAudio.src = musicTracks[bgmTrackIdx].src;
+    bgmAudio.volume = getTargetBgmVolume();
+    if (!isAllMuted) {
+      bgmAudio.play().catch(() => {});
     }
   });
 
-  bgmSelect.addEventListener("change", () => {
-    bgmAudio.src = bgmSelect.value;
-    if (isBgmPlaying) bgmAudio.play().catch(() => {});
-  });
+  function updateSoundButtonUI() {
+    if (!soundToggleBtn) return;
+    soundToggleBtn.classList.toggle("is-muted", isAllMuted);
+    soundToggleBtn.setAttribute("aria-pressed", String(!isAllMuted));
+    if (soundIconOn) soundIconOn.classList.toggle("is-hidden", isAllMuted);
+    if (soundIconOff) soundIconOff.classList.toggle("is-hidden", !isAllMuted);
+    if (soundLabel) soundLabel.textContent = isAllMuted ? "Silenciado" : "Sonido";
+  }
 
-  bgmVolume.addEventListener("input", () => {
-    bgmAudio.volume = Number(bgmVolume.value);
-  });
+  if (soundToggleBtn) {
+    soundToggleBtn.addEventListener("click", () => {
+      isAllMuted = !isAllMuted;
+      updateSoundButtonUI();
 
-  sfxVolume.addEventListener("input", () => {
-    if (activeAmbient && !isSfxMuted) {
-      activeAmbient.volume = Number(sfxVolume.value);
-    }
-  });
-
-  sfxToggle.addEventListener("click", () => {
-    isSfxMuted = !isSfxMuted;
-    sfxToggle.textContent = isSfxMuted ? "Activar efecto" : "Silenciar efecto";
-    if (activeAmbient) {
-      if (isSfxMuted) {
-        activeAmbient.pause();
-        ambientEq.classList.remove("eq-playing");
+      if (isAllMuted) {
+        if (bgmAudio._fadeTimer) clearInterval(bgmAudio._fadeTimer);
+        bgmAudio.pause();
+        if (activeAmbient) {
+          if (activeAmbient._fadeTimer) clearInterval(activeAmbient._fadeTimer);
+          activeAmbient.pause();
+        }
+        if (openChime) openChime.pause();
       } else {
-        activeAmbient.volume = Number(sfxVolume.value);
-        activeAmbient.play().catch(() => {});
-        ambientEq.classList.add("eq-playing");
+        bgmAudio.volume = getTargetBgmVolume();
+        bgmAudio.play().catch(() => {});
+        if (activeAmbient) {
+          activeAmbient.volume = presets.sfxVolume;
+          activeAmbient.play().catch(() => {});
+        }
       }
-    }
-  });
+    });
+  }
 
   function switchAmbient(section) {
-    ambientName.textContent = section.ambientLabel || "";
-
     if (activeAmbient) {
       const prev = activeAmbient;
       fadeAudio(prev, 0, 350, () => {
@@ -129,27 +139,21 @@
 
     if (!section.ambientSrc) {
       activeAmbient = null;
-      ambientEq.classList.remove("eq-playing");
       return;
     }
 
     const next = new Audio(section.ambientSrc);
     next.loop = Boolean(section.loopAmbient);
-    next.volume = 0;
+    next.volume = isAllMuted ? presets.sfxVolume : 0;
     activeAmbient = next;
 
-    if (!isSfxMuted) {
+    if (!isAllMuted) {
       next
         .play()
         .then(() => {
-          fadeAudio(next, Number(sfxVolume.value), 500);
-          ambientEq.classList.add("eq-playing");
+          fadeAudio(next, presets.sfxVolume, 500);
         })
-        .catch(() => {
-          ambientEq.classList.remove("eq-playing");
-        });
-    } else {
-      ambientEq.classList.remove("eq-playing");
+        .catch(() => {});
     }
   }
 
@@ -215,6 +219,9 @@
       bodyEl.appendChild(sig);
     }
 
+    if (!isAllMuted) {
+      fadeAudio(bgmAudio, getTargetBgmVolume(), 550);
+    }
     switchAmbient(sec);
     burstGold(window.innerWidth / 2, window.innerHeight * 0.35, 22);
   }
@@ -223,25 +230,25 @@
   // PORTADA
   // =========================================================================
   const cover = document.getElementById("envelope-cover");
-  const bgmBar = document.getElementById("bgm-bar");
   const main = document.getElementById("card-main");
 
   document.getElementById("open-card-btn").addEventListener("click", () => {
     cover.classList.add("is-opened");
-    bgmBar.classList.remove("is-hidden");
+    if (soundToggleBtn) soundToggleBtn.classList.remove("is-hidden");
     main.classList.remove("is-hidden");
-    if (openChime) {
+    bgmTrackIdx = 0;
+    if (openChime && !isAllMuted) {
       openChime.currentTime = 0;
       openChime.play().catch(() => {});
     }
-    startBgm();
     selectSection(0);
+    playCurrentBgmTrack();
     burstGold(window.innerWidth / 2, window.innerHeight / 2, 46);
   });
 
   document.getElementById("replay-cover-btn").addEventListener("click", () => {
     cover.classList.remove("is-opened");
-    bgmBar.classList.add("is-hidden");
+    if (soundToggleBtn) soundToggleBtn.classList.add("is-hidden");
     main.classList.add("is-hidden");
   });
 
