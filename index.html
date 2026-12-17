@@ -11,56 +11,30 @@
     />
     <meta
       name="description"
-      content="Una tarjeta navideña personalizada con todo mi cariño para Marcela, Emiliano y Silvia."
+      content="Una tarjeta navideña interactiva con dedicatorias personales y ambiente sonoro para Marcela, Emiliano y Silvia."
     />
-
-    <!-- Open Graph para compartir por WhatsApp / redes -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Para Marcela, Emiliano y Silvia — Feliz Navidad" />
     <meta
       property="og:description"
-      content="Un pequeño detalle navideño lleno de gratitud y buenos recuerdos."
+      content="Un pequeño detalle navideño lleno de gratitud y buenos deseos."
     />
 
-    <!-- Tipografías editoriales cálidas -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <!-- Lienzo de nieve suave -->
-    <canvas id="snow-canvas" aria-hidden="true"></canvas>
-
-    <!-- Textura sutil de papel -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
     <div class="paper-grain" aria-hidden="true"></div>
 
-    <!-- Controles flotantes discretos (música y personalizar) -->
-    <div class="floating-controls" id="floating-controls">
-      <button
-        type="button"
-        id="music-toggle"
-        class="control-btn"
-        aria-label="Activar o silenciar melodía navideña"
-        title="Melodía navideña"
-      >
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-          <path d="M9 18V5l12-2v13" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="6" cy="18" r="3" />
-          <circle cx="18" cy="16" r="3" />
-        </svg>
-        <span class="control-label" id="music-label">Música</span>
-      </button>
-    </div>
-
-    <!-- PORTADA / SOBRE CON SELLO DE LACRE -->
+    <!-- PORTADA CON SELLO DE LACRE -->
     <section id="envelope-cover" class="envelope-cover" aria-label="Portada de la tarjeta navideña">
       <div class="cover-frame">
-        <!-- Esquinas botánicas navideñas SVG -->
         <svg class="botanical-corner top-left" viewBox="0 0 120 120" fill="none" aria-hidden="true">
           <path d="M8 112C14 72 34 38 78 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
           <path d="M24 72C14 64 10 54 14 42C24 46 30 56 24 72Z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.1" />
@@ -90,15 +64,12 @@
             type="button"
             id="open-card-btn"
             class="wax-seal-btn"
-            aria-label="Abrir tarjeta navideña"
+            aria-label="Abrir tarjeta navideña y activar sonido"
           >
             <span class="wax-seal-ring"></span>
             <span class="wax-seal-core">
               <svg class="seal-star" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <path
-                  d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z"
-                  fill="currentColor"
-                />
+                <path d="M16 2L19.2 12.8L30 16L19.2 19.2L16 30L12.8 19.2L2 16L12.8 12.8L16 2Z" fill="currentColor" />
               </svg>
             </span>
           </button>
@@ -107,71 +78,69 @@
       </div>
     </section>
 
-    <!-- CONTENIDO PRINCIPAL DE LA TARJETA -->
+    <!-- BARRA DE MÚSICA NAVIDEÑA -->
+    <header class="bgm-bar is-hidden" id="bgm-bar">
+      <div class="bgm-bar-inner">
+        <div class="bgm-controls-left">
+          <button type="button" id="bgm-toggle" class="bgm-toggle-btn">
+            <span id="bgm-icon">⏸</span>
+            <span id="bgm-status">Música activa</span>
+          </button>
+          <select id="bgm-select" class="bgm-select" aria-label="Elegir canción navideña"></select>
+        </div>
+        <label class="bgm-volume-wrap">
+          <span>Volumen música</span>
+          <input id="bgm-volume" type="range" min="0" max="1" step="0.05" value="0.28" />
+        </label>
+      </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
     <main id="card-main" class="card-main is-hidden" tabindex="-1">
-      <!-- Cabecera festiva -->
-      <header class="card-header reveal">
+      <div class="card-header">
         <div class="header-ornament" aria-hidden="true">
           <span class="line"></span>
-          <svg class="holly-emblem" viewBox="0 0 48 24" fill="none">
-            <path d="M24 12C17 6 10 6 4 10C10 14 17 16 24 12Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.2" />
-            <path d="M24 12C31 6 38 6 44 10C38 14 31 16 24 12Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.2" />
-            <circle cx="24" cy="12" r="2.6" fill="#8B2635" />
-            <circle cx="21" cy="14" r="2" fill="#8B2635" />
-            <circle cx="27" cy="14" r="2" fill="#8B2635" />
-          </svg>
+          <span>✦</span>
           <span class="line"></span>
         </div>
         <p class="header-kicker">Con gratitud y cariño</p>
-        <h2 class="header-title" id="letter-greeting">Queridos Marcela, Emiliano y Silvia:</h2>
-      </header>
+        <h2 class="header-title">Queridos Marcela, Emiliano y Silvia</h2>
+      </div>
 
-      <!-- Carta de apertura -->
-      <section class="letter-intro reveal" aria-label="Mensaje inicial">
-        <div class="parchment-sheet" id="intro-container"></div>
-      </section>
+      <!-- Pestañas por persona -->
+      <nav class="person-tabs" id="person-tabs" aria-label="Cartas por persona"></nav>
 
-      <!-- Dedicatorias personales -->
-      <section class="dedications-section" aria-label="Dedicatorias personales">
-        <div class="section-divider reveal" aria-hidden="true">
-          <span>✦</span>
-        </div>
-        <div class="dedications-grid" id="dedications-container"></div>
-      </section>
-
-      <!-- Galería de momentos compartidos -->
-      <section class="gallery-section" aria-label="Momentos compartidos">
-        <header class="gallery-header reveal">
-          <p class="section-eyebrow">Álbum de recuerdos</p>
-          <h2 class="section-title" id="gallery-title">Momentos compartidos</h2>
-          <p class="section-subtitle" id="gallery-subtitle">
-            Pequeños recuerdos que guardo con todo mi cariño
-          </p>
-        </header>
-
-        <div class="gallery-grid" id="gallery-container"></div>
-
-        <div class="gallery-actions reveal">
-          <button type="button" id="open-editor-btn" class="subtle-action-btn">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
-            </svg>
-            Subir o cambiar mis fotos
-          </button>
-        </div>
-      </section>
-
-      <!-- Despedida y firma -->
-      <section class="closing-section reveal" aria-label="Deseos finales y firma">
-        <div class="closing-card">
-          <div class="closing-ornament" aria-hidden="true">✧ ✦ ✧</div>
-          <p class="closing-text" id="closing-text"></p>
-          <div class="signature-block">
-            <p class="signature-closing" id="signature-closing">Con todo mi cariño,</p>
-            <p class="signature-name" id="signature-name"></p>
+      <!-- Barra de efecto de sonido ambiental en bucle -->
+      <div class="ambient-bar" id="ambient-bar">
+        <div class="ambient-info">
+          <div class="eq-bars eq-playing" id="ambient-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div>
+            <p class="ambient-kicker">Efecto ambiental en bucle</p>
+            <p class="ambient-name" id="ambient-name"></p>
           </div>
         </div>
-      </section>
+        <div class="ambient-actions">
+          <label class="sfx-vol-wrap">
+            <span>Vol.</span>
+            <input id="sfx-volume" type="range" min="0" max="1" step="0.05" value="0.45" />
+          </label>
+          <button type="button" id="sfx-toggle" class="sfx-toggle-btn">
+            Silenciar efecto
+          </button>
+        </div>
+      </div>
+
+      <!-- Carta activa -->
+      <article class="parchment-sheet" id="letter-card">
+        <div class="letter-meta">
+          <span class="letter-tag" id="letter-tag"></span>
+          <span class="letter-badge" id="letter-badge"></span>
+        </div>
+        <h3 class="letter-title" id="letter-title"></h3>
+        <div class="letter-body" id="letter-body"></div>
+      </article>
 
       <footer class="card-footer">
         <p>Hecho con cariño para estas fiestas</p>
@@ -180,100 +149,6 @@
         </button>
       </footer>
     </main>
-
-    <!-- LIGHTBOX PARA VER FOTOS EN GRANDE -->
-    <div
-      id="lightbox"
-      class="lightbox"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Vista ampliada de fotografía"
-      hidden
-    >
-      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Cerrar">
-        ✕
-      </button>
-      <button type="button" id="lightbox-prev" class="lightbox-nav prev" aria-label="Foto anterior">
-        ‹
-      </button>
-      <figure class="lightbox-figure">
-        <img id="lightbox-img" src="" alt="" />
-        <figcaption id="lightbox-caption"></figcaption>
-      </figure>
-      <button type="button" id="lightbox-next" class="lightbox-nav next" aria-label="Foto siguiente">
-        ›
-      </button>
-    </div>
-
-    <!-- PANEL PARA SUBIR / PERSONALIZAR FOTOS -->
-    <div
-      id="photo-editor-modal"
-      class="editor-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="editor-title"
-      hidden
-    >
-      <div class="editor-backdrop" id="editor-backdrop"></div>
-      <div class="editor-panel">
-        <header class="editor-header">
-          <div>
-            <h3 id="editor-title">Personalizar fotos y firma</h3>
-            <p class="editor-desc">
-              Sube tus fotos para previsualizarlas aquí. Si quieres publicarlas en tu link
-              definitivo, descarga el archivo <code>card-config.js</code> y guarda tus fotos en la
-              carpeta <code>photos/</code>.
-            </p>
-          </div>
-          <button type="button" id="editor-close-btn" class="editor-close" aria-label="Cerrar panel">
-            ✕
-          </button>
-        </header>
-
-        <div class="editor-body">
-          <div class="editor-field">
-            <label for="sender-name-input">Tu nombre o firma (opcional)</label>
-            <input
-              type="text"
-              id="sender-name-input"
-              placeholder="Ej. Daniel"
-              autocomplete="name"
-            />
-          </div>
-
-          <div class="dropzone" id="photo-dropzone">
-            <input
-              type="file"
-              id="photo-file-input"
-              accept="image/*"
-              multiple
-              hidden
-            />
-            <p class="dropzone-title">Arrastra tus fotos aquí o haz clic para elegir</p>
-            <p class="dropzone-hint">JPG, PNG o WebP — puedes añadir varias a la vez</p>
-            <button type="button" id="browse-photos-btn" class="btn-secondary">
-              Elegir fotos del dispositivo
-            </button>
-          </div>
-
-          <div class="editor-photos-list" id="editor-photos-list"></div>
-        </div>
-
-        <footer class="editor-footer">
-          <button type="button" id="reset-photos-btn" class="btn-text">
-            Restaurar ejemplos
-          </button>
-          <div class="editor-footer-right">
-            <button type="button" id="download-config-btn" class="btn-secondary">
-              Descargar card-config.js
-            </button>
-            <button type="button" id="save-editor-btn" class="btn-primary">
-              Guardar cambios
-            </button>
-          </div>
-        </footer>
-      </div>
-    </div>
 
     <script src="card-config.js"></script>
     <script src="app.js"></script>
