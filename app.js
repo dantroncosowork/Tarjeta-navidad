@@ -188,6 +188,17 @@
 
     const bodyEl = document.getElementById("letter-body");
     bodyEl.innerHTML = "";
+
+    if (sec.portraitSrc) {
+      const fig = document.createElement("figure");
+      fig.className = "wrap-figure";
+      const img = document.createElement("img");
+      img.src = sec.portraitSrc;
+      img.alt = sec.portraitAlt || sec.title || "";
+      fig.appendChild(img);
+      bodyEl.appendChild(fig);
+    }
+
     (sec.paragraphs || []).forEach((text, pIdx) => {
       const p = document.createElement("p");
       p.textContent = text;
