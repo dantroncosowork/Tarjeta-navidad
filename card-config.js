@@ -44,7 +44,7 @@ window.CARD_CONFIG = {
         "Les deseo de corazón una muy feliz Navidad y unas fiestas llenas de paz, alegría y abrazos verdaderos. Que este año que viene les devuelva multiplicado todo el bien que siembran y que nunca falten motivos para celebrar juntos."
       ],
       signatureClosing: "Con todo mi cariño,",
-      senderName: ""
+      senderName: "de parte de Daniel."
     },
     {
       id: "marcela",
@@ -78,8 +78,8 @@ window.CARD_CONFIG = {
         "Su nobleza no entendía de cálculos ni de medidas pequeñas. Trabajaba con entrega silenciosa y humildad verdadera, convencido de que la vida es un río generoso donde el agua solo se mantiene viva cuando corre y se comparte. Por eso daba siempre más de lo que recibía, sirviendo primero el pan ajeno, ofreciendo su conocimiento sin orgullo y regalando su tiempo sin esperar jamás una deuda a cambio.",
         "Quienes compartieron el calor de aquella mesa entendieron pronto el secreto de su grandeza: que hay corazones tan vastos e ideales que no solo acogen al viajero, sino que le devuelven la fe en la bondad del mundo y lo inspiran a ser, él también, un poco más generoso."
       ],
-      ambientSrc: "freesound_community-old-clock-chimes-74624.mp3",
-      ambientLabel: "Campanadas de reloj antiguo",
+      ambientSrc: "assets/emiliano-clock-5s.mp3",
+      ambientLabel: "Campanadas de reloj antiguo (5s en bucle)",
       loopAmbient: true
     },
     {
