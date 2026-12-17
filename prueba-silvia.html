@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prueba de Diseño — Fábula de Silvia</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%238c2635'/%3E%3Cpath d='M16 5l2.6 8.4L27 16l-8.4 2.6L16 27l-2.6-8.4L5 16l8.4-2.6z' fill='%23e5c687'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #0b1c15 0%, #10281f 100%);
+        color: #fcf9f2;
+        font-family: "Lora", Georgia, serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(8, 19, 14, 0.92);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(229, 198, 135, 0.25);
+        padding: 0.8rem 1rem;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      }
+
+      .toolbar-inner {
+        max-width: 1100px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .btn-group, .controls-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.55rem;
+      }
+
+      .mode-btn {
+        padding: 0.45rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid rgba(229, 198, 135, 0.3);
+        background: rgba(255, 255, 255, 0.08);
+        color: #f7f1e5;
+        font-family: inherit;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .mode-btn.is-active {
+        background: #e5c687;
+        color: #0b1c15;
+        border-color: #e5c687;
+      }
+
+      .controls-group label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.76rem;
+        color: #decbb0;
+      }
+
+      .controls-group select {
+        background: #17372b;
+        color: #fcf9f2;
+        border: 1px solid rgba(229, 198, 135, 0.35);
+        border-radius: 999px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.76rem;
+      }
+
+      .controls-group input[type="range"] {
+        width: 96px;
+        accent-color: #e5c687;
+      }
+
+      .page-wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 2rem 1rem 4rem;
+      }
+
+      .page-head {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.3rem;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #e5c687;
+      }
+
+      .page-title {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(1.75rem, 4vw, 2.4rem);
+        font-weight: 600;
+      }
+
+      .cards-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2rem;
+        align-items: start;
+      }
+
+      .cards-grid.is-both {
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      }
+
+      .panel.is-hidden {
+        display: none;
+      }
+
+      .panel-label {
+        margin: 0 0 0.75rem;
+        text-align: center;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        font-size: 0.76rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #e5c687;
+      }
+
+      .fable-card {
+        position: relative;
+        max-width: 680px;
+        margin: 0 auto;
+        border-radius: 18px;
+        padding: clamp(1.6rem, 4vw, 2.8rem);
+        color: #221d1a;
+        border: 1px solid rgba(209, 169, 94, 0.55);
+        box-shadow: 0 25px 60px -18px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+
+      .fable-card::before {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(184, 139, 61, 0.3);
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .paper-manila {
+        background: linear-gradient(180deg, #f5e7c9 0%, #ead5ad 100%);
+      }
+
+      .paper-cream {
+        background: linear-gradient(180deg, #fcf8ef 0%, #f5ebd7 100%);
+      }
+
+      .wm-layer {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      .wm-layer img {
+        width: 86%;
+        max-width: 440px;
+        height: auto;
+        object-fit: contain;
+        opacity: 0.16;
+        -webkit-mask-image: radial-gradient(circle, black 54%, transparent 94%);
+        mask-image: radial-gradient(circle, black 54%, transparent 94%);
+      }
+
+      .card-content {
+        position: relative;
+        z-index: 3;
+      }
+
+      .card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-bottom: 0.75rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid rgba(184, 139, 61, 0.28);
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        font-size: 0.76rem;
+      }
+
+      .meta-tag {
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8c2635;
+      }
+
+      .meta-person {
+        color: #7b581e;
+      }
+
+      .fable-title {
+        margin: 0 0 1.2rem;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: clamp(1.65rem, 3.5vw, 2.2rem);
+        font-weight: 600;
+        line-height: 1.18;
+        color: #10281f;
+      }
+
+      .fable-body p {
+        margin: 0 0 1.05rem;
+        font-size: 1.02rem;
+        line-height: 1.82;
+        color: #241d17;
+      }
+
+      .fable-body p:last-child {
+        margin-bottom: 0;
+      }
+
+      .wm-text-shadow p {
+        text-shadow: 0 1px 10px rgba(245, 231, 201, 0.85);
+      }
+
+      .drop-cap::first-letter {
+        float: left;
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 3.1rem;
+        line-height: 0.85;
+        padding-right: 0.5rem;
+        padding-top: 0.14rem;
+        color: #8c2635;
+        font-weight: 700;
+      }
+
+      .wrap-figure {
+        float: right;
+        shape-outside: margin-box;
+        width: 220px;
+        margin: 0.2rem 0 1rem 1.4rem;
+      }
+
+      .wrap-figure img {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 12px;
+      }
+
+      .wrap-figure img.is-framed {
+        border: 1px solid rgba(184, 139, 61, 0.45);
+        box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35);
+      }
+
+      @media (max-width: 560px) {
+        .wrap-figure {
+          float: none;
+          margin: 0 auto 1.25rem;
+          width: 210px;
+        }
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-top: 2rem;
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        font-size: 0.82rem;
+        color: #e5c687;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="toolbar">
+      <div class="toolbar-inner">
+        <div class="btn-group">
+          <button type="button" data-mode="watermark" class="mode-btn is-active">
+            1. Fondo leve y suave
+          </button>
+          <button type="button" data-mode="wrap" class="mode-btn">
+            2. Texto con wrap (derecha)
+          </button>
+          <button type="button" data-mode="both" class="mode-btn">
+            Comparar ambas
+          </button>
+        </div>
+
+        <div class="controls-group">
+          <label>
+            Papel:
+            <select id="paper-tone">
+              <option value="manila" selected>Manila cálido</option>
+              <option value="cream">Crema suave</option>
+            </select>
+          </label>
+
+          <label>
+            <input id="use-transparent" type="checkbox" checked />
+            Sin fondo negro (prueba)
+          </label>
+
+          <label>
+            Opacidad fondo: <strong id="opacity-readout">16%</strong>
+            <input id="bg-opacity" type="range" min="5" max="45" value="16" />
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-wrap">
+      <div class="page-head">
+        <p class="eyebrow">Prueba visual · Carta de Silvia</p>
+        <h1 class="page-title">Comparación de diseño con tu ilustración</h1>
+      </div>
+
+      <div id="cards-grid" class="cards-grid">
+        <!-- OPCIÓN 1 -->
+        <section id="panel-watermark" class="panel">
+          <p class="panel-label">Opción 1 · Fondo leve y suave detrás de la fábula</p>
+          <article id="card-watermark" class="fable-card paper-manila">
+            <div class="wm-layer">
+              <img id="wm-img" src="assets/silvia-transparente.png" alt="" />
+            </div>
+            <div class="card-content">
+              <div class="card-meta">
+                <span class="meta-tag">Alegría e ilusión</span>
+                <span class="meta-person">Para Silvia</span>
+              </div>
+              <h2 class="fable-title">La flor silvestre que guardaba una constelación</h2>
+              <div class="fable-body wm-text-shadow">
+                <p class="drop-cap">
+                  En un rincón escondido de un bosque antiguo, lejos de los caminos trazados y de los jardines predecibles, brotó una flor distinta a todas las demás. No crecía en línea recta ni imitaba los colores de las flores comunes: miraba el cielo desde un ángulo secreto, inventando formas nuevas con la luz de la tarde y llenando el aire de una energía chispeante, ingeniosa y divertida capaz de arrancar sonrisas en los días más grises.
+                </p>
+                <p>
+                  Quienes pasaban de largo solo veían una silueta reservada, algo tímida y protegida entre hojas discretas, porque aquella flor había aprendido a guardar su mundo interior detrás de pequeñas espinas. No las llevaba por dureza, sino porque su corazón era inmensamente delicado, sensible a los vientos bruscos y necesitado de un espacio amable y paciente donde poder respirar sin prisa y desplegar, sin miedo, toda su magia creativa.
+                </p>
+                <p>
+                  A veces, cuando la tormenta apretaba demasiado o sentía que el mundo le exigía un ritmo que no era el suyo, el cielo sobre sus pétalos se cubría de nubarrones repentinos y sus espinas salían a defender lo que sentía por dentro. Pero bastaba mirar con un poco de alma más allá de la bruma para descubrir la verdad: que no era frialdad, sino el latido intenso de un espíritu lleno de potencial que aún está aprendiendo la danza difícil de caminar entre tanta prisa sin perder su esencia.
+                </p>
+                <p>
+                  Porque quien tiene la fortuna de quedarse cerca cuando pasa la lluvia descubre un milagro irrepetible: un alma luminosa, original y entrañable, dueña de una belleza propia que no se parece a ninguna otra, y de una ilusión capaz de recordarle a cualquiera que lo más extraordinario de la vida siempre florece en quienes se atreven a sentir distinto.
+                </p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- OPCIÓN 2 -->
+        <section id="panel-wrap" class="panel is-hidden">
+          <p class="panel-label">Opción 2 · Texto con wrap rodeando la ilustración a la derecha</p>
+          <article id="card-wrap" class="fable-card paper-manila">
+            <div class="card-content">
+              <div class="card-meta">
+                <span class="meta-tag">Alegría e ilusión</span>
+                <span class="meta-person">Para Silvia</span>
+              </div>
+              <h2 class="fable-title">La flor silvestre que guardaba una constelación</h2>
+              <div class="fable-body">
+                <figure class="wrap-figure">
+                  <img
+                    id="wrap-img"
+                    src="assets/silvia-transparente.png"
+                    alt="Ilustración de Silvia con flores y constelaciones"
+                  />
+                </figure>
+                <p class="drop-cap">
+                  En un rincón escondido de un bosque antiguo, lejos de los caminos trazados y de los jardines predecibles, brotó una flor distinta a todas las demás. No crecía en línea recta ni imitaba los colores de las flores comunes: miraba el cielo desde un ángulo secreto, inventando formas nuevas con la luz de la tarde y llenando el aire de una energía chispeante, ingeniosa y divertida capaz de arrancar sonrisas en los días más grises.
+                </p>
+                <p>
+                  Quienes pasaban de largo solo veían una silueta reservada, algo tímida y protegida entre hojas discretas, porque aquella flor había aprendido a guardar su mundo interior detrás de pequeñas espinas. No las llevaba por dureza, sino porque su corazón era inmensamente delicado, sensible a los vientos bruscos y necesitado de un espacio amable y paciente donde poder respirar sin prisa y desplegar, sin miedo, toda su magia creativa.
+                </p>
+                <p>
+                  A veces, cuando la tormenta apretaba demasiado o sentía que el mundo le exigía un ritmo que no era el suyo, el cielo sobre sus pétalos se cubría de nubarrones repentinos y sus espinas salían a defender lo que sentía por dentro. Pero bastaba mirar con un poco de alma más allá de la bruma para descubrir la verdad: que no era frialdad, sino el latido intenso de un espíritu lleno de potencial que aún está aprendiendo la danza difícil de caminar entre tanta prisa sin perder su esencia.
+                </p>
+                <p>
+                  Porque quien tiene la fortuna de quedarse cerca cuando pasa la lluvia descubre un milagro irrepetible: un alma luminosa, original y entrañable, dueña de una belleza propia que no se parece a ninguna otra, y de una ilusión capaz de recordarle a cualquiera que lo más extraordinario de la vida siempre florece en quienes se atreven a sentir distinto.
+                </p>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+
+      <div style="text-align: center;">
+        <a href="./" class="back-link">← Volver a la tarjeta navideña principal</a>
+      </div>
+    </main>
+
+    <script>
+      (() => {
+        const panelWm = document.getElementById("panel-watermark");
+        const panelWrap = document.getElementById("panel-wrap");
+        const grid = document.getElementById("cards-grid");
+        const wmImg = document.getElementById("wm-img");
+        const wrapImg = document.getElementById("wrap-img");
+        const cardWm = document.getElementById("card-watermark");
+        const cardWrap = document.getElementById("card-wrap");
+        const bgOpacity = document.getElementById("bg-opacity");
+        const opacityReadout = document.getElementById("opacity-readout");
+        const paperTone = document.getElementById("paper-tone");
+        const useTransparent = document.getElementById("use-transparent");
+
+        document.querySelectorAll(".mode-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const mode = btn.dataset.mode;
+            document.querySelectorAll(".mode-btn").forEach((b) => {
+              b.classList.toggle("is-active", b === btn);
+            });
+            panelWm.classList.toggle("is-hidden", mode === "wrap");
+            panelWrap.classList.toggle("is-hidden", mode === "watermark");
+            grid.classList.toggle("is-both", mode === "both");
+          });
+        });
+
+        bgOpacity.addEventListener("input", () => {
+          const val = Number(bgOpacity.value);
+          opacityReadout.textContent = `${val}%`;
+          wmImg.style.opacity = (val / 100).toFixed(2);
+        });
+
+        paperTone.addEventListener("change", () => {
+          const isCream = paperTone.value === "cream";
+          [cardWm, cardWrap].forEach((c) => {
+            c.classList.toggle("paper-cream", isCream);
+            c.classList.toggle("paper-manila", !isCream);
+          });
+        });
+
+        useTransparent.addEventListener("change", () => {
+          const src = useTransparent.checked
+            ? "assets/silvia-transparente.png"
+            : "assets/silvia-original.png";
+          wmImg.src = src;
+          wrapImg.src = src;
+          wrapImg.classList.toggle("is-framed", !useTransparent.checked);
+        });
+      })();
+    </script>
+  </body>
+</html>
